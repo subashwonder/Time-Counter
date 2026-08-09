@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>09.02.2025</title>
+<meta name="description" content="Still counting.">
+
+<!--
+  =====================================================================
+  QUICK EDIT GUIDE
+  =====================================================================
+  1. START DATE      -> search "EDIT: START DATE" (JS, near bottom)
+  2. QUOTE TEXT       -> search "EDIT: QUOTE TEXT" (HTML body)
+  3. HIDDEN MESSAGE   -> search "EDIT: HIDDEN MESSAGE" (HTML body)
+  4. COLORS           -> search "EDIT: COLORS" (CSS :root variables)
+  5. TYPOGRAPHY       -> search "EDIT: TYPOGRAPHY" (CSS :root + font links)
+  =====================================================================
+-->
+
+<!-- EDIT: TYPOGRAPHY — swap these Google Fonts links to change typefaces -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+  /* ================================================================
+     EDIT: COLORS — the entire palette lives here. Change freely.
+     ================================================================ */
+  :root{
+    --bg:            #080808;   /* near-black background */
+    --bg-vignette:   #0f0d0d;   /* faint warmth at center of vignette */
+    --ink:           #e9e6e0;   /* primary off-white text */
+    --ink-dim:       #716d68;   /* secondary / muted text */
+    --ink-faint:     #46433f;   /* tertiary, barely-there text */
+    --accent:        #7a1f2b;   /* deep burgundy — used sparingly */
+    --accent-bright: #b23a46;   /* brighter burgundy, for the pulse/cursor */
+    --hairline:      rgba(233,230,224,0.08);
+
+    /* EDIT: TYPOGRAPHY — the two typefaces used across the page */
+    --font-display: 'Fraunces', Georgia, serif;        /* the big hero number */
+    --font-mono:    'JetBrains Mono', Menlo, monospace;  /* labels, stats, date */
+  }
+
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  html,body{
+    margin:0; padding:0; height:100%;
+    background:var(--bg);
+    color:var(--ink);
+  }
+
+  body{
+    min-height:100svh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    overflow-x:hidden;
+    font-family:var(--font-mono);
+    /* subtle radial vignette — keeps the frame from feeling flat */
+    background:
+      radial-gradient(ellipse 120% 80% at 50% 40%, var(--bg-vignette) 0%, var(--bg) 60%);
+    padding: 8vh 6vw;
+    text-align:center;
+    position:relative;
+  }
+
+  /* faint grain/noise texture for a cinematic, non-flat black */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    pointer-events:none;
+    opacity:0.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode:overlay;
+    z-index:0;
+  }
+
+  .stage{
+    position:relative;
+    z-index:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    max-width:640px;
+    width:100%;
+  }
+
+  /* ---------------- DATE ---------------- */
+  .date-wrap{
+    position:relative;
+    opacity:0;
+    animation: fadeIn 1.4s ease forwards;
+    animation-delay:0.15s;
+  }
+
+  .date{
+    font-family:var(--font-mono);
+    font-weight:300;
+    font-size:clamp(0.75rem, 2.4vw, 0.95rem);
+    letter-spacing:0.35em;
+    color:var(--ink-dim);
+    cursor:default;
+    user-select:none;
+    padding:0.6em 0.4em;
+    transition:color 0.4s ease;
+  }
+  .date:active{ color:var(--ink); }
+
+  /* EDIT: HIDDEN MESSAGE — the text revealed when the date is tapped */
+  .secret{
+    position:absolute;
+    left:50%;
+    top:100%;
+    transform:translate(-50%, 4px);
+    white-space:nowrap;
+    font-family:var(--font-display);
+    font-style:italic;
+    font-weight:300;
+    font-size:0.85rem;
+    letter-spacing:0.05em;
+    color:var(--accent-bright);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 1s ease, transform 1s ease;
+  }
+  .secret.show{
+    opacity:0.85;
+    transform:translate(-50%, 10px);
+  }
+
+  .hairline{
+    width:1px;
+    height:34px;
+    background:linear-gradient(to bottom, transparent, var(--hairline), transparent);
+    margin:2.2rem 0;
+    opacity:0;
+    animation: fadeIn 1.2s ease forwards;
+    animation-delay:0.5s;
+  }
+
+  /* ---------------- HERO COUNTER (days) ---------------- */
+  .hero{
+    opacity:0;
+    transform:translateY(10px) scale(0.97);
+    animation: heroIn 1.3s cubic-bezier(0.16,1,0.3,1) forwards;
+    animation-delay:0.65s;
+  }
+
+  .hero-number{
+    font-family:var(--font-display);
+    font-weight:300;
+    font-style:italic;
+    font-size:clamp(4.5rem, 22vw, 8.5rem);
+    line-height:0.95;
+    letter-spacing:-0.01em;
+    color:var(--ink);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  .hero-label{
+    font-family:var(--font-mono);
+    font-weight:400;
+    font-size:clamp(0.7rem, 2vw, 0.85rem);
+    letter-spacing:0.55em;
+    color:var(--ink-dim);
+    margin-top:0.35rem;
+    margin-left:0.55em; /* optically re-centers under the tracked glyphs */
+  }
+
+  /* ---------------- SUB COUNTERS (hours / minutes / seconds) ---------------- */
+  .substats{
+    margin-top:2.6rem;
+    display:flex;
+    flex-direction:column;
+    gap:0.55rem;
+    opacity:0;
+    animation: fadeIn 1.2s ease forwards;
+    animation-delay:1.05s;
+  }
+
+  .substat-row{
+    display:flex;
+    align-items:baseline;
+    justify-content:center;
+    gap:0.6em;
+    font-family:var(--font-mono);
+  }
+
+  .substat-value{
+    font-size:clamp(1rem, 3.4vw, 1.25rem);
+    font-weight:500;
+    color:var(--ink);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    min-width: 8ch;
+    text-align:right;
+  }
+
+  .substat-label{
+    font-size:clamp(0.62rem, 2vw, 0.72rem);
+    letter-spacing:0.3em;
+    color:var(--ink-faint);
+    min-width:5ch;
+    text-align:left;
+  }
+
+  /* ---------------- QUOTE ---------------- */
+  .quote-block{
+    margin-top:3.4rem;
+    opacity:0;
+    animation: fadeIn 1.6s ease forwards;
+    animation-delay:1.7s;
+  }
+
+  .quote{
+    font-family:var(--font-display);
+    font-style:italic;
+    font-weight:300;
+    font-size:clamp(0.95rem, 2.6vw, 1.15rem);
+    color:var(--ink-dim);
+    max-width:26ch;
+    margin:0 auto;
+    line-height:1.55;
+  }
+
+  .still-counting{
+    margin-top:1.6rem;
+    display:inline-flex;
+    align-items:center;
+    gap:0.55em;
+    font-family:var(--font-mono);
+    font-size:0.72rem;
+    letter-spacing:0.28em;
+    color:var(--ink-faint);
+  }
+
+  .pulse-dot{
+    width:5px;
+    height:5px;
+    border-radius:50%;
+    background:var(--accent-bright);
+    display:inline-block;
+    opacity:0.35;
+    transition:opacity 0.15s ease;
+  }
+  .pulse-dot.on{ opacity:1; box-shadow:0 0 6px 1px var(--accent); }
+
+  /* ---------------- animations ---------------- */
+  @keyframes fadeIn{
+    from{ opacity:0; }
+    to{ opacity:1; }
+  }
+  @keyframes heroIn{
+    from{ opacity:0; transform:translateY(10px) scale(0.97); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-delay:0s !important; transition-duration:0.01ms !important; }
+  }
+
+  @media (max-width: 380px){
+    body{ padding:6vh 6vw; }
+    .substat-value{ min-width:7ch; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="stage">
+
+    <!-- DATE — tap/click reveals a hidden message (see .secret + JS below) -->
+    <div class="date-wrap">
+      <div class="date" id="dateTrigger">09.02.2025</div>
+      <!-- EDIT: HIDDEN MESSAGE — change the text below -->
+      <div class="secret" id="secretMsg">You know why.</div>
+    </div>
+
+    <div class="hairline"></div>
+
+    <!-- HERO COUNTER -->
+    <div class="hero">
+      <div class="hero-number" id="daysValue">0</div>
+      <div class="hero-label">DAYS</div>
+    </div>
+
+    <!-- SUB COUNTERS -->
+    <div class="substats">
+      <div class="substat-row">
+        <span class="substat-value" id="hoursValue">0</span>
+        <span class="substat-label">HOURS</span>
+      </div>
+      <div class="substat-row">
+        <span class="substat-value" id="minutesValue">0</span>
+        <span class="substat-label">MINUTES</span>
+      </div>
+      <div class="substat-row">
+        <span class="substat-value" id="secondsValue">0</span>
+        <span class="substat-label">SECONDS</span>
+      </div>
+    </div>
+
+    <!-- QUOTE -->
+    <div class="quote-block">
+      <!-- EDIT: QUOTE TEXT — change the two lines below -->
+      <p class="quote">Some dates are just dates.<br>Some aren&rsquo;t.</p>
+      <div class="still-counting">
+        <span class="pulse-dot" id="pulseDot"></span>
+        <span>Still counting</span>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+  // ======================================================================
+  // EDIT: START DATE — change year, month (0=Jan ... 1=Feb), day, time here.
+  // Uses the visitor's local device time, per the brief.
+  // ======================================================================
+  const START_DATE = new Date(2025, 1, 9, 0, 0, 0); // Feb 9, 2025, 00:00:00
+
+  const daysEl    = document.getElementById('daysValue');
+  const hoursEl   = document.getElementById('hoursValue');
+  const minutesEl = document.getElementById('minutesValue');
+  const secondsEl = document.getElementById('secondsValue');
+  const dot       = document.getElementById('pulseDot');
+
+  function formatNumber(n){
+    return n.toLocaleString('en-US');
+  }
+
+  function tick(){
+    const now = new Date();
+    let diffMs = now - START_DATE;
+    if (diffMs < 0) diffMs = 0; // guard against clocks set before the start date
+
+    const totalSeconds = Math.floor(diffMs / 1000);
+    const totalMinutes = Math.floor(diffMs / (1000 * 60));
+    const totalHours   = Math.floor(diffMs / (1000 * 60 * 60));
+    const totalDays    = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+    daysEl.textContent    = formatNumber(totalDays);
+    hoursEl.textContent   = formatNumber(totalHours);
+    minutesEl.textContent = formatNumber(totalMinutes);
+    secondsEl.textContent = formatNumber(totalSeconds) + '+';
+
+    // tiny heartbeat synced to the second, echoing "still counting"
+    dot.classList.add('on');
+    setTimeout(() => dot.classList.remove('on'), 180);
+  }
+
+  tick();
+  setInterval(tick, 1000);
+
+  // ---------------- hidden interaction ----------------
+  // Tapping the date reveals a short message, then it fades away again.
+  // Intentionally undiscoverable: no hover state, no visual affordance.
+  const dateTrigger = document.getElementById('dateTrigger');
+  const secretMsg = document.getElementById('secretMsg');
+  let secretTimeout;
+
+  dateTrigger.addEventListener('click', () => {
+    clearTimeout(secretTimeout);
+    secretMsg.classList.add('show');
+    secretTimeout = setTimeout(() => {
+      secretMsg.classList.remove('show');
+    }, 2600);
+  });
+</script>
+
+</body>
+</html>
